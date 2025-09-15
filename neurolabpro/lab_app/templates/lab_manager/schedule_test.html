@@ -1,0 +1,138 @@
+{% extends "lab_manager/lab_base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Schedule Tests{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- ✅ Django Messages -->
+    {% if messages %}
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            {% for message in messages %}
+                <div class="toast align-items-center text-white 
+                            {% if message.tags == 'success' %} bg-success 
+                            {% elif message.tags == 'error' %} bg-danger 
+                            {% else %} bg-info {% endif %} border-0 show mb-2"
+                     role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">{{ message }}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- ✅ Pending Test Orders Table -->
+    <div class="card shadow-lg border-0 rounded-4 mb-4">
+        <div class="card-header bg-warning text-dark text-center rounded-top-4">
+            <h4 class="mb-0">Pending Test Orders</h4>
+        </div>
+        <div class="card-body p-4">
+            {% if test_orders %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Test Type</th>
+                                <th>Lab</th>
+                                <th>Order Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in test_orders %}
+                                <tr>
+                                    <td>{{ order.id }}</td>
+                                    <td>{{ order.patient.user.first_name }} {{ order.patient.user.last_name }}</td>
+                                    <td>{{ order.test_type.name }}</td>
+                                    <td>{{ order.lab.name }}</td>
+                                    <td>{{ order.order_date|date:"Y-m-d H:i" }}</td>
+                                    <td><span class="badge bg-warning text-dark">{{ order.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted text-center mb-0">No pending test orders found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ✅ Schedule Test Form -->
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-primary text-white text-center rounded-top-4">
+            <h4 class="mb-0">Schedule a Test</h4>
+        </div>
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Select Test Order -->
+                <div class="mb-3">
+                    <label class="form-label">Select Test Order</label>
+                    <select name="test_order" class="form-select" required>
+                        <option value="">-- Select Pending Test Order --</option>
+                        {% for order in test_orders %}
+                            <option value="{{ order.id }}">
+                                {{ order.id }} - {{ order.patient.user.first_name }} ({{ order.test_type.name }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Select Technician -->
+                <div class="mb-3">
+                    <label class="form-label">Assign Lab Technician</label>
+                    <select name="lab_technician" class="form-select" required>
+                        <option value="">-- Select Technician --</option>
+                        {% for tech in lab_technicians %}
+                            <option value="{{ tech.id }}">{{ tech.user.first_name }} {{ tech.user.last_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Date -->
+                <div class="mb-3">
+                    <label class="form-label">Scheduled Date</label>
+                    <input type="date" name="scheduled_date" class="form-control" required>
+                </div>
+
+                <!-- Time -->
+                <div class="mb-3">
+                    <label class="form-label">Scheduled Time</label>
+                    <input type="time" name="scheduled_time" class="form-control" required>
+                </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Notes</label>
+                    {% comment %} <input type="time" name="scheduled_time" class="form-control" required> {% endcomment %}
+                    <textarea name="notes" rows="3" class="form-control mt-3" placeholder="Additional notes (optional)"></textarea>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill">
+                        ✅ Schedule Test
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(toastEl => {
+        const toast = new bootstrap.Toast(toastEl, { autohide: false });
+        toast.show();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "doctors/doctor_base_dashboard.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">🩺 Finalized Test Reports (Doctor View)</h2>
+
+    {% if test_results %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Test Order</th>
+                    <th>Patient Name</th>
+                    <th>Patient Email</th>
+                    <th>Test Type</th>
+                    <th>Status</th>
+                    <th>Verified By</th>
+                    <th>Verified At</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in test_results %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>#{{ result.test_order.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.patient.user.email }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>
+                        {% if result.status == "Finalized" %}
+                            <span class="badge bg-success">Finalized</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.verified_by.user.get_full_name }}</td>
+                    <td>{{ result.verified_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if result.report_file %}
+                            <a href="{{ result.report_file.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                📥 Download
+                            </a>
+                        {% else %}
+                            <span class="text-muted">No file</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No finalized reports available yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

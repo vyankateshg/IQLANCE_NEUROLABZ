@@ -1,0 +1,89 @@
+{% extends "lab_manager/lab_base_dashboard.html" %}
+{% comment %} {% load static %} {% endcomment %}
+{% comment %} {% extends "lab_manager/lab_manager_base_dashboard.html" %} {% endcomment %}
+
+{% block title %}Verify Test Reports{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4 text-center">🧾 Pending Test Reports</h2>
+
+    <!-- Django messages -->
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert 
+            {% if message.tags == 'success' %}alert-success
+            {% elif message.tags == 'error' %}alert-danger
+            {% elif message.tags == 'info' %}alert-info
+            {% else %}alert-warning{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if pending_results %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Patient</th>
+                    <th>Test Type</th>
+                    <th>Uploaded By</th>
+                    <th>Raw Data</th>
+                    <th>Final Report</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in pending_results %}
+                <tr>
+                    <td>{{ result.test_order.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>{{ result.uploaded_by.user.get_full_name }}</td>
+                    <td>
+                        {% if result.raw_data %}
+                            <pre class="small bg-light p-2 rounded">{{ result.raw_data|truncatewords:20 }}</pre>
+                        {% else %}
+                            <span class="text-muted">No data</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                📄 View Report
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="result_id" value="{{ result.id }}">
+                            <input type="hidden" name="action" value="verify">
+                            <button type="submit" class="btn btn-success btn-sm">✅ Verify</button>
+                        </form>
+
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="result_id" value="{{ result.id }}">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-danger btn-sm">❌ Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            🎉 No pending results for verification.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">User Registration</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Django messages -->
+                    {% if messages %}
+                        <div class="toast-container position-fixed top-0 end-0 p-3">
+                            {% for message in messages %}
+                                <div class="toast align-items-center text-white 
+                                            {% if message.tags == 'success' %} bg-success 
+                                            {% elif message.tags == 'error' %} bg-danger 
+                                            {% else %} bg-info {% endif %} border-0 show mb-2"
+                                     role="alert">
+                                    <div class="d-flex">
+                                        <div class="toast-body">{{ message }}</div>
+                                        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                                data-bs-dismiss="toast"></button>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'register' %}">
+                        {% csrf_token %}
+
+                        <!-- Name -->
+                        {% comment %} <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div> {% endcomment %}
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control">
+                    </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <!-- Password -->
+                        <div class="mb-3">
+                             <label class = "form-label">Confirm Password:</label>
+                            <input type="password" class="form-control" name="confirm_password" required><br><br>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Role</label>
+                            <select name="role" id="role" class="form-select" required onchange="toggleRoleFields()">
+                                <option value="">-- Select Role --</option>
+                                <option value="Patient">Patient</option>
+                                <option value="Doctor">Doctor</option>
+                                <option value="LabManager">Lab Manager</option>
+                                {% comment %} <option value="LabTechnician">Lab Technician</option>
+                                <option value="SystemAdmin">System Admin</option> {% endcomment %}
+                            </select>
+                        </div>
+
+                        <!-- Doctor fields -->
+                        <div id="doctorFields" class="role-fields d-none">
+                            <div class="mb-3">
+                                <label class="form-label">Specialization</label>
+                                <input type="text" name="specialization" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"> license_number </label>
+                                <input type="text" name="license_number" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Hospital</label>
+                                <select name="hospital" id="hospitalSelect" class="form-select" onchange="toggleNewHospital()">
+                                    <option value="">-- Select Hospital --</option>
+                                    {% for h in hospitals %}
+                                        <option value="{{ h.id }}">{{ h.name }}</option>
+                                    {% endfor %}
+                                    <option value="other">+ Add New Hospital</option>
+                                </select>
+                            </div>
+                            <div id="newHospitalFields" class="d-none">
+                                <div class="mb-3">
+                                    <label class="form-label">New Hospital Name</label>
+                                    <input type="text" name="new_hospital_name" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Hospital Address</label>
+                                    <input type="text" name="new_hospital_address" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lab Manager fields -->
+                        <div id="labManagerFields" class="role-fields d-none">
+                            <div class="mb-3">
+                                <label class="form-label">Lab</label>
+                                <select name="lab" id="labSelect" class="form-select" onchange="toggleNewLab()">
+                                    <option value="">-- Select Lab --</option>
+                                    {% for l in labs %}
+                                        <option value="{{ l.id }}">{{ l.name }}</option>
+                                    {% endfor %}
+                                    <option value="other">+ Add New Lab</option>
+                                </select>
+                            </div>
+                            <div id="newLabFields" class="d-none">
+                                <div class="mb-3">
+                                    <label class="form-label">New Lab Name</label>
+                                    <input type="text" name="new_lab_name" class="form-control">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Lab Address</label>
+                                    <input type="text" name="new_lab_address" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                                            <!-- Patient fields -->
+                        <div id="patientFields" class="role-fields d-none">
+                            <div class="mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" name="dob" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Gender</label>
+                                <select name="gender" class="form-select">
+                                    <option value="">-- Select Gender --</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Blood Group</label>
+                                <select name="blood_group" class="form-select">
+                                    <option value="">-- Select Blood Group --</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                        </div>
+
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                                Register
+                            </button>
+                        </div>
+
+                        <div class="md-3">
+                            <p> Already have account <a href="/login/">login</a></p>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleRoleFields() {
+    const role = document.getElementById("role").value;
+    document.querySelectorAll(".role-fields").forEach(el => el.classList.add("d-none"));
+
+    if (role === "Doctor") {
+        document.getElementById("doctorFields").classList.remove("d-none");
+    } else if (role === "LabManager") {
+        document.getElementById("labManagerFields").classList.remove("d-none");
+    } else if (role === "Patient") {
+        document.getElementById("patientFields").classList.remove("d-none");
+    }
+}
+
+function toggleNewHospital() {
+    const hospitalSelect = document.getElementById("hospitalSelect");
+    document.getElementById("newHospitalFields").classList.toggle("d-none", hospitalSelect.value !== "other");
+}
+
+function toggleNewLab() {
+    const labSelect = document.getElementById("labSelect");
+    document.getElementById("newLabFields").classList.toggle("d-none", labSelect.value !== "other");
+}
+</script>
+{% endblock %}
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Page</title>
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    }
+
+    /* Card */
+    .register-card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .register-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Header */
+    .register-card h2 {
+      margin-bottom: 1rem;
+      color: #1976d2;
+    }
+
+    /* Input Fields */
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus {
+      border-color: #1976d2;
+      outline: none;
+    }
+
+    /* Error Message */
+    .error {
+      font-size: 0.85rem;
+      color: red;
+      margin-top: -0.5rem;
+      margin-bottom: 0.8rem;
+      display: none;
+    }
+
+    /* Sign Up Button */
+    .signup-btn {
+      width: 100%;
+      padding: 0.8rem;
+      background: #1976d2;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .signup-btn:hover {
+      background: #0d47a1;
+      transform: scale(1.02);
+    }
+
+    /* Already have account */
+    .login-text {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .login-text a {
+      color: #1976d2;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .login-text a:hover {
+      color: #0d47a1;
+    }
+  </style>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="register-card">
+    <h2>Create Account</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        <label for="first_name">First Name:</label>
+        <input type="text" id="first_name" name="first_name" required><br><br>
+        
+        <label for="last_name">Last Name:</label>
+        <input type="text" id="last_name" name="last_name" required><br><br>
+        
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required><br><br>
+        
+        <label for="phone">Phone:</label>
+        <input type="text" id="phone" name="phone" required><br><br>
+        
+        <label for="role">Role:</label>
+        <select id="role" name="role" required>
+            <option value="">--Select Role--</option>
+            <option value="SystemAdmin">System Admin</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Patient">Patient</option>
+            <option value="LabManager">Lab Manager</option>
+            <option value="LabTechnician">Lab Technician</option>
+        </select><br><br>
+        
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required><br><br>
+        
+        <label for="confirm_password">Confirm Password:</label>
+        <input type="password" id="confirm_password" name="confirm_password" required><br><br>
+        
+        <button type="submit">Register</button>
+    </form>
+
+    <p class="login-text">Already have an account? <a href="Login.html">Login here</a></p>
+  </div>
+
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast align-items-center text-bg-{{ message.tags }} border-0 show mb-2" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
+
+ {% endcomment %}
+ 
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">User Registration</h3>
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" id="first_name" name="first_name" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" id="last_name" name="last_name" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" id="email" name="email" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" id="phone" name="phone" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="role" class="form-label">Role</label>
+                                <select id="role" name="role" class="form-select" required>
+                                    <option value="">--Select Role--</option>
+                                    <option value="SystemAdmin">System Admin</option>
+                                    <option value="Doctor">Doctor</option>
+                                    <option value="Patient">Patient</option>
+                                    <option value="LabManager">Lab Manager</option>
+                                    <option value="LabTechnician">Lab Technician</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" id="password" name="password" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label">Confirm Password</label>
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control" required>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast align-items-center text-bg-{{ message.tags }} border-0 show mb-2 shadow" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Auto-hide Toasts after 3 seconds -->
+    <script>
+        const toastElList = [].slice.call(document.querySelectorAll('.toast'))
+        toastElList.map(function (toastEl) {
+            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+            toast.show();
+        });
+    </script>
+
+</body>
+</html> {% endcomment %}

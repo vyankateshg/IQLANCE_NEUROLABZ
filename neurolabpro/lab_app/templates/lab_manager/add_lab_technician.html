@@ -1,0 +1,109 @@
+{% extends "lab_manager/lab_base_dashboard.html" %}
+{% comment %} {% extends "lab_manager_base_dashbord.html" %} {% endcomment %}
+
+{% block title %}Add Lab Technician{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">Add Lab Technician</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Django messages -->
+                    {% if messages %}
+                    <div class="toast-container position-fixed top-0 end-0 p-3">
+                        {% for message in messages %}
+                                <div class="toast align-items-center text-white 
+                                {% if message.tags == 'success' %} bg-success 
+                                {% elif message.tags == 'error' %} bg-danger 
+                                {% else %} bg-info {% endif %} border-0 show mb-2"
+                                role="alert">
+                                <div class="d-flex">
+                                        <div class="toast-body">{{ message }}</div>
+                                        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                        data-bs-dismiss="toast"></button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Name -->
+                        {% comment %} <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                            </div> {% endcomment %}
+                            <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control">
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label class = "form-label">Confirm Password:</label>
+                            <input type="password" class="form-control" name="confirm_password" required><br><br>
+                        </div>
+
+                         <div class="mb-3">
+                            <label class="form-label">years of experience</label>
+                            <input type="number" name="years_experience" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lab</label>
+                            {% comment %} <input type="text" name="lab" class="form-control" required value="{{ request.user.lab.name }}" readonly> {% endcomment %}
+                            {% comment %} <input type="text" name="lab" class="form-control" 
+                                                      value="{{ request.user.labManager.lab.name }}" readonly> {% endcomment %}
+                           <input type="text" 
+                                            name="lab" 
+                                            class="form-control" 
+                                            value="{{ request.user.labmanager.lab.name }}" 
+                                            readonly>                         
+
+                        </div>          
+
+                        <div class="mb-3">
+                            <label class="form-label">specialization</label>
+                            <input type="text" name="specialization" class="form-control" required>
+                        </div>   
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                                Register
+                            </button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+{% endblock content %}
+

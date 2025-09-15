@@ -1,0 +1,70 @@
+{% extends "lab_manager/lab_base_dashboard.html" %}
+
+{% block title %}Add Test Type{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">➕ Add Test Type</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Django messages -->
+                    {% if messages %}
+                    <div class="toast-container position-fixed top-0 end-0 p-3">
+                        {% for message in messages %}
+                        <div class="toast align-items-center text-white 
+                            {% if message.tags == 'success' %} bg-success 
+                            {% elif message.tags == 'error' %} bg-danger 
+                            {% else %} bg-info {% endif %} border-0 show mb-2"
+                            role="alert">
+                            <div class="d-flex">
+                                <div class="toast-body fs-6">{{ message }}</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                        data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Form -->
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Test Name</label>
+                            <input type="text" name="test_name" class="form-control" placeholder="Enter test name" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" rows="3" class="form-control" placeholder="Enter test description" required></textarea>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Price (₹)</label>
+                            <input type="number" name="price" class="form-control" placeholder="Enter price" required>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                                <i class="bi bi-plus-circle"></i> Add Test Type
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock content %}

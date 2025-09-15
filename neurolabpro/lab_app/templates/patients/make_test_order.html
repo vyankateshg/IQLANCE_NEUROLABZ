@@ -1,0 +1,74 @@
+{% extends "patients/patient_base_dashboard.html" %}
+
+{% block title %}Make Test Order{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">Place Test Order</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Django messages -->
+                    {% if messages %}
+                    <div class="toast-container position-fixed top-0 end-0 p-3">
+                        {% for message in messages %}
+                        <div class="toast align-items-center text-white 
+                            {% if message.tags == 'success' %} bg-success 
+                            {% elif message.tags == 'error' %} bg-danger 
+                            {% else %} bg-info {% endif %} border-0 show mb-2"
+                            role="alert">
+                            <div class="d-flex">
+                                <div class="toast-body">{{ message }}</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                    data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Test Order Form -->
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Test Type -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Test Type</label>
+                            <select name="test_type" class="form-select" required>
+                                <option value="" disabled selected>-- Choose a Test --</option>
+                                {% for test in test_types %}
+                                    <option value="{{ test.id }}">{{ test.name }} - ₹{{ test.price }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Lab -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Lab</label>
+                            <select name="lab" class="form-select" required>
+                                <option value="" disabled selected>-- Choose a Lab --</option>
+                                {% for lab in labs %}
+                                    <option value="{{ lab.id }}">{{ lab.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock content %}

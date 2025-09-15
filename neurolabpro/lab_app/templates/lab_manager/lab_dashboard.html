@@ -1,0 +1,7 @@
+{% extends "lab_manager/lab_base_dashboard.html" %}
+{% block title %}Lab Manager Dashboard{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Welcome, {{ request.user.get_full_name }}</h1>
+    <p class="lead">Use the sidebar to manage lab operations.</p>
+{% endblock %}
