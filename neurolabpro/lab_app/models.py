@@ -47,6 +47,7 @@ class User(AbstractUser):
     # Fields required when creating superuser
 
     objects = CustomUserManager()
+    # for user creation and management
 
 
 class Hospital(models.Model):
@@ -155,6 +156,7 @@ class TestOrder(models.Model):
 
 #     def __str__(self):
 #         return f"Result for Order {self.test_order.id}"
+
 class TestResult(models.Model):
     test_order = models.OneToOneField(TestOrder, on_delete=models.CASCADE)
     raw_data = models.TextField(blank=True, null=True)
@@ -190,6 +192,8 @@ class TestResult(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     verified_at = models.DateTimeField(blank=True, null=True)
+    dr_prescription = models.TextField(null=True, blank=True)
+    
 
     def __str__(self):
         return f"Result for Order {self.test_order.id}"

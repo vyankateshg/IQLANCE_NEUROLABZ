@@ -48,6 +48,7 @@ def register(request):
                 phone=phone,
                 role=role,
             )
+            # user.set_password(password)
 
             # Role-specific logic
             if role == "Doctor":
@@ -653,6 +654,23 @@ def total_reports(request):
     }
     return render(request, "lab_manager/total_reports.html", context)
 
+
+
+# @login_required(login_url='/login/')
+# def patien_verify_test_report(request):
+#     user = request.user
+#     if not user.is_authenticated or user.role != "Patient":
+#         messages.error(request, "You are not authorized to view this page.")  
+#         return redirect('login')
+
+#     patient = Patient.objects.get(user=user)
+
+#     from .models import TestOrder, TestResult
+#     test_orders = TestOrder.objects.filter(patient=patient)
+#     test_results = TestResult.objects.filter(test_order__in=test_orders, status="Finalized")
+    
+#     return render(request, 'patients/patient_verify_test_report.html', {"test_orders": test_orders, "test_results": test_results})
+
 @login_required(login_url='/login/')
 def patien_verify_test_report(request):
     user = request.user
@@ -666,7 +684,104 @@ def patien_verify_test_report(request):
     test_orders = TestOrder.objects.filter(patient=patient)
     test_results = TestResult.objects.filter(test_order__in=test_orders, status="Finalized")
     
-    return render(request, 'patients/patient_verify_test_report.html', {"test_orders": test_orders, "test_results": test_results})
+    return render(
+        request,
+        'patients/patient_verify_test_report.html',
+        {
+            "test_orders": test_orders,
+            "test_results": test_results
+        }
+    )
+
+
+
+
+# @login_required(login_url='/login/')
+# def dr_verify_test_report(request):
+#     user = request.user
+#     if not user.is_authenticated or user.role != "Doctor":
+#         messages.error(request, "You are not authorized to view this page.")  
+#         return redirect('login')
+
+#     doctor = Doctor.objects.get(user=user)
+
+#     from .models import TestOrder, TestResult
+#     test_orders = TestOrder.objects.filter(doctor=doctor)
+#     test_results = TestResult.objects.filter(test_order__in=test_orders, status="Finalized")
+#     if request.method == "POST":
+#         result_id = request.POST.get("result_id")
+
+    
+#     return render(request, 'doctors/dr_verify_test_report.html', {"test_orders": test_orders, "test_results": test_results})
+
+# @login_required(login_url='/login/')
+# def dr_verify_test_report(request):
+#     user = request.user
+#     if not user.is_authenticated or user.role != "Doctor":
+#         messages.error(request, "You are not authorized to view this page.")  
+#         return redirect('login')
+
+#     doctor = Doctor.objects.get(user=user)
+
+#     test_orders = TestOrder.objects.filter(doctor=doctor)
+#     test_results = TestResult.objects.filter(test_order__in=test_orders, status="Finalized")
+
+#     if request.method == "POST":
+#         result_id = request.POST.get("result_id")
+#         prescription = request.POST.get("dr_prescription")
+
+#         try:
+#             test_result = TestResult.objects.get(id=result_id)
+#             test_result.dr_prescription = prescription
+#             test_result.save()
+#             messages.success(request, "Prescription added successfully!")
+#         except TestResult.DoesNotExist:
+#             messages.error(request, "Test result not found.")
+
+#         return redirect("dr_verify_test_report")  # refresh after post
+
+#     return render(request, 'doctors/dr_verify_test_report.html', {
+#         "test_orders": test_orders,
+#         "test_results": test_results
+#     })
+
+# @login_required(login_url='/login/')
+# def dr_verify_test_report(request):
+#     user = request.user
+#     if not user.is_authenticated or user.role != "Doctor":
+#         messages.error(request, "You are not authorized to view this page.")  
+#         return redirect('login')
+
+#     doctor = Doctor.objects.get(user=user)
+
+#     from .models import TestOrder, TestResult
+#     # ✅ Make sure TestOrders are filtered by doctor
+#     test_orders = TestOrder.objects.filter(doctor=doctor)
+
+#     # ✅ Fetch all TestResults linked to those orders
+#     test_results = TestResult.objects.filter(test_order__in=test_orders)
+
+#     if request.method == "POST":
+#         result_id = request.POST.get("result_id")
+#         prescription = request.POST.get("dr_prescription")
+
+#         if result_id and prescription:
+#             try:
+#                 result = TestResult.objects.get(id=result_id)
+#                 result.dr_prescription = prescription
+#                 result.save()
+#                 messages.success(request, f"Prescription added for Report #{result_id}")
+#             except TestResult.DoesNotExist:
+#                 messages.error(request, "Invalid report selected.")
+
+#         return redirect("dr_verify_test_report")
+
+#     return render(
+#         request,
+#         "doctors/dr_verify_test_report.html",
+#         {"test_orders": test_orders, "test_results": test_results},
+#     )
+
 
 @login_required(login_url='/login/')
 def dr_verify_test_report(request):
@@ -679,9 +794,30 @@ def dr_verify_test_report(request):
 
     from .models import TestOrder, TestResult
     test_orders = TestOrder.objects.filter(doctor=doctor)
-    test_results = TestResult.objects.filter(test_order__in=test_orders, status="Finalized")
-    
-    return render(request, 'doctors/dr_verify_test_report.html', {"test_orders": test_orders, "test_results": test_results})
+    test_results = TestResult.objects.filter(test_order__in=test_orders)
+
+    if request.method == "POST":
+        result_id = request.POST.get("result_id")
+        prescription = request.POST.get("dr_prescription")
+
+        if result_id and prescription:
+            try:
+                result = TestResult.objects.get(id=result_id, test_order__doctor=doctor)
+                result.dr_prescription = prescription
+                result.save()
+                messages.success(request, f"Prescription saved for Report #{result.id}")
+            except TestResult.DoesNotExist:
+                messages.error(request, "Invalid report selected.")
+
+        return redirect("dr_verify_test_report")
+
+    return render(
+        request,
+        "doctors/dr_verify_test_report.html",
+        {"test_results": test_results},
+    )
+
+
 
 def home(request):
     return render(request, 'home.html')

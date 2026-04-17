@@ -38,7 +38,7 @@ admin.site.index_title = "Welcome to NeurolabPro Admin Portal"
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('email', 'first_name', 'last_name', 'role', 'phone', 'is_staff', 'is_active')
+    list_display = ('email', 'first_name', 'last_name', 'role', 'phone', 'is_staff', 'is_active','password')
     list_filter = ('role', 'is_staff', 'is_active', 'created_at')
     search_fields = ('email', 'first_name', 'last_name', 'phone')
     ordering = ('email',)

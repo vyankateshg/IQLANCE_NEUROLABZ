@@ -3,6 +3,151 @@
 <div class="container mt-4">
     <h2 class="mb-4">📊 Lab Reports Overview</h2>
 
+    <!-- Summary Table -->
+    <div class="mb-4">
+        <h4>Summary</h4>
+        <table class="table table-bordered text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Total Reports</th>
+                    <th>✅ Finalized</th>
+                    <th>⏳ Pending</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ total_results }}</td>
+                    <td>{{ finalized_results }}</td>
+                    <td>{{ pending_results }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Total Reports -->
+    <h4>📋 All Reports ({{ total_results }})</h4>
+    <table class="table table-bordered table-striped shadow-sm">
+        <thead class="table-secondary">
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Test Type</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Report</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in total_list %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>
+                        {% if result.status == "Finalized" %}
+                            <span class="badge bg-success">Finalized</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.created_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                📄 View
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center">No reports found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Finalized Reports -->
+    <h4 class="mt-5">✅ Finalized Reports ({{ finalized_results }})</h4>
+    <table class="table table-success table-bordered shadow-sm">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Test Type</th>
+                <th>Verified By</th>
+                <th>Verified At</th>
+                <th>Report</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in finalized_list %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>{{ result.verified_by.user.get_full_name }}</td>
+                    <td>{{ result.verified_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                📄 View
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center">No finalized reports.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pending Reports -->
+    <h4 class="mt-5">⏳ Pending Reports ({{ pending_results }})</h4>
+    <table class="table table-warning table-bordered shadow-sm">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Test Type</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Report</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in pending_list %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>{{ result.status }}</td>
+                    <td>{{ result.created_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                📄 View
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center">No pending reports.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% comment %} {% extends "lab_manager/lab_base_dashboard.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">📊 Lab Reports Overview</h2>
+    
     <!-- Total Reports -->
     <h4>Total Reports ({{ total_results }})</h4>
     <table class="table table-bordered table-striped">
@@ -232,4 +377,4 @@
         </tbody>
     </table>
 </div>
-{% endblock %} {% endcomment %}
+{% endblock %} {% endcomment %} 

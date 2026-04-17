@@ -123,9 +123,11 @@
 <nav class="navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="#">
-            <img src="{% static 'images/NeurolabzLogoDesign.png' %}" 
+             <img src="{% static 'image/NeurolabzLogoDesign.png' %}" alt="Neurolabz" width="70" height="70" class="me-2">
+            {% comment %} <img src="{% static 'images/NeurolabzLogoDesign.png' %}"  
                  alt="Logo" width="40" height="40" 
                  class="d-inline-block align-text-top">
+                 {%endcomment%}
 
                  <div class="fw-semibold text-white" style="font-size: 1rem;">
                     {{ request.user.first_name }} {{ request.user.last_name }}
@@ -156,8 +158,8 @@
             <div class="col-md-3 col-lg-2 sidebar p-3">
                 <h5 class="mb-4">Operations</h5>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="/dr_make_test_order"><i class="bi bi-card-checklist"></i> Make Test Orders</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/dr_verify_test_report"><i class="bi bi-patch-check"></i>Test Report</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dr_make_test_order' %}"><i class="bi bi-card-checklist"></i> Make Test Orders</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dr_verify_test_report' %}"><i class="bi bi-patch-check"></i>Test Report</a></li>
                     <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line"></i> Total Reports</a></li>
                 </ul>
             </div>
@@ -224,6 +226,7 @@
             toast.show();
         });
     });
+    
     </script>
 </body>
 </html>

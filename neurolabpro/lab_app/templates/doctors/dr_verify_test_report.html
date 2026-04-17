@@ -3,6 +3,196 @@
 
 {% block content %}
 <div class="container mt-4">
+    <h2 class="mb-4 text-center">🩺 Test Reports (Doctor View)</h2>
+
+    {% if test_results %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Test Order</th>
+                    <th>Patient Name</th>
+                    <th>Patient Email</th>
+                    <th>Test Type</th>
+                    <th>Status</th>
+                    <th>Verified By</th>
+                    <th>Verified At</th>
+                    <th>Report</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in test_results %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>#{{ result.test_order.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.patient.user.email }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>
+                        {% if result.status == "Finalized" %}
+                            <span class="badge bg-success">Finalized</span>
+                        {% elif result.status == "Under Review" %}
+                            <span class="badge bg-info text-dark">Under Review</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.verified_by %}
+                            {{ result.verified_by.user.get_full_name }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.verified_at %}
+                            {{ result.verified_at|date:"M d, Y H:i" }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                📥 Download
+                            </a>
+                        {% else %}
+                            <span class="text-muted">No file</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="fillForm('{{ result.id }}')">
+                            Add Prescription
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Prescription Form -->
+    <h3>📋 Add Prescription</h3>
+    <form method="post" class="card p-3 shadow-sm">
+        {% csrf_token %}
+        <input type="hidden" name="result_id" id="result_id">
+
+        <div class="mb-3">
+            <label class="form-label">Doctor Prescription</label>
+            <textarea name="dr_prescription" rows="3" class="form-control" placeholder="Enter prescription"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">💾 Save Prescription</button>
+    </form>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No reports available yet.
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function fillForm(resultId) {
+        document.getElementById("result_id").value = resultId;
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+{% endblock %}
+
+{% comment %} {% extends "doctors/doctor_base_dashboard.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">🩺 Test Reports (Doctor View)</h2>
+
+    {% if test_results %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Test Order</th>
+                    <th>Patient Name</th>
+                    <th>Patient Email</th>
+                    <th>Test Type</th>
+                    <th>Status</th>
+                    <th>Verified By</th>
+                    <th>Verified At</th>
+                    <th>Report</th>
+                    <th>Doctor Prescription</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in test_results %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>#{{ result.test_order.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.patient.user.email }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>
+                        {% if result.status == "Finalized" %}
+                            <span class="badge bg-success">Finalized</span>
+                        {% elif result.status == "Under Review" %}
+                            <span class="badge bg-info text-dark">Under Review</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.verified_by %}
+                            {{ result.verified_by.user.get_full_name }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.verified_at %}
+                            {{ result.verified_at|date:"M d, Y H:i" }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                📥 Download
+                            </a>
+                        {% else %}
+                            <span class="text-muted">No file</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" class="d-flex">
+                            {% csrf_token %}
+                            <input type="hidden" name="result_id" value="{{ result.id }}">
+                            <input type="text" name="dr_prescription" value="{{ result.dr_prescription }}" class="form-control form-control-sm me-2" placeholder="Add prescription">
+                            <button type="submit" class="btn btn-sm btn-success">💾 Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No reports available yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %} {% endcomment %}
+
+{% comment %} {{% extends "doctors/doctor_base_dashboard.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
     <h2 class="mb-4 text-center">🩺 Finalized Test Reports (Doctor View)</h2>
 
     {% if test_results %}
@@ -58,4 +248,75 @@
         </div>
     {% endif %}
 </div>
-{% endblock %}
+{% endblock %} {% endcomment %}
+{% comment %} {% extends "doctors/doctor_base_dashboard.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">🩺 Finalized Test Reports (Doctor View)</h2>
+
+    {% if test_results %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped text-center align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Test Order</th>
+                    <th>Patient Name</th>
+                    <th>Patient Email</th>
+                    <th>Test Type</th>
+                    <th>Status</th>
+                    <th>Verified By</th>
+                    <th>Verified At</th>
+                    <th>Report</th>
+                    <th>Prescription</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in test_results %}
+                <tr>
+                    <td>{{ result.id }}</td>
+                    <td>#{{ result.test_order.id }}</td>
+                    <td>{{ result.test_order.patient.user.get_full_name }}</td>
+                    <td>{{ result.test_order.patient.user.email }}</td>
+                    <td>{{ result.test_order.test_type.name }}</td>
+                    <td>
+                        {% if result.status == "Finalized" %}
+                            <span class="badge bg-success">Finalized</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.verified_by.user.get_full_name }}</td>
+                    <td>{{ result.verified_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if result.final_report %}
+                            <a href="{{ result.final_report.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                📥 Download
+                            </a>
+                        {% else %}
+                            <span class="text-muted">No file</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" class="d-flex">
+                            {% csrf_token %}
+                            <input type="hidden" name="result_id" value="{{ result.id }}">
+                            <input type="text" name="dr_prescription" value="{{ result.dr_prescription }}" 
+                                   class="form-control form-control-sm me-2" placeholder="Add prescription">
+                            <button type="submit" class="btn btn-sm btn-success">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No finalized reports available yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %} {% endcomment %}
